@@ -1,41 +1,104 @@
-<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AudioBridge · Mac</title><link rel="stylesheet" href="style.css">
-<body><main>
-<header><i>ıılıı</i>AudioBridge <small>MAC · 0.1.0</small></header>
-<div id="origin" hidden></div>
-<section id="loading"><h1>Preparing a new link…</h1></section>
-<section id="pair" hidden>
-<div class="grid"><div>
-<h2>01 &nbsp; / &nbsp; On your phone</h2>
-<h1>Pair with Safari</h1>
-<label><input id="hosted" type="checkbox"> Use GitHub Pages</label>
-<p id="route"></p><p class="hint">Only enable Pages after verifying the published receiver. Scan within 3 minutes.</p>
-<canvas id="qr" aria-label="Private pairing invitation"></canvas>
-<button class="sub" id="copy">Copy invitation</button>
-<details><summary>Manual invitation</summary><textarea id="ticket" readonly autocomplete="off" spellcheck="false"></textarea></details>
-</div><div>
-<h2>02 &nbsp; / &nbsp; Back on your Mac</h2>
-<h1>Paste the reply</h1>
-<p>Tap Copy reply in Safari. Use ⌘V below with Universal Clipboard. Keep both tabs open.</p>
-<textarea placeholder="AB1.…" id="reply" autocomplete="off" spellcheck="false" maxlength="32000"></textarea>
-<button id="check">Show pairing code</button>
-<p class="hint">Only paste a reply from your own device. Keep the QR and reply private. No audio is sent yet.</p>
-</div></div></section>
-<section id="confirm" hidden>
-<h2>03 &nbsp; / &nbsp; Confirm your device</h2>
-<h1>Do both codes match?</h1>
-<output id="code"></output>
-<p>Compare every character with Safari. If anything differs, press Stop. This will send all audio from the original tab until you stop.</p>
-<p id="continueOption" hidden><label><input id="keep" type="checkbox" checked autocomplete="off"> Keep sharing between YouTube videos in this tab, including autoplay.</label></p>
-<button id="start">Codes match · Send audio</button>
-</section>
-<section id="live" hidden><h2>One device &nbsp; / &nbsp; Audio only</h2>
-<h1 id="state">Connecting…</h1><div class="wave">ıııılıııılılılılılıılıııılııı</div>
-<p id="scope">This session stops if you navigate to a different URL. Pause on the player does not end sharing.</p>
-<button class="sub" id="expand" disabled>Open stream in full screen</button><p class="hint" id="viewHint">Use Full screen on the player. If the toolbar stays visible, turn off Always Show Toolbar in Full Screen in Chrome’s View menu.</p>
-<label for="delay">Video delay · <b id="ms">200 ms</b></label><input id="delay" type="range" min="0" max="1000" step="10" value="200"><button id="sync">Enable video sync</button><p id="note">Sync needs optional scripting permission on the selected tab. Ctrl + Shift + Left or Right adjusts by 10 ms in the stream. Set 0 for original video.</p>
-<p id="stats"></p></section>
-<section id="ended" hidden><h1 id="reason"></h1><p>Close this tab and click AudioBridge on the stream to start again.</p></section>
-<footer><span>Local WebRTC · No relay</span><button class="stop" id="stop">Stop</button></footer>
-</main><script src="qrcode.js"></script><script src="common.js"></script><script src="source.js"></script><script src="fullscreen.js"></script><script src="sender.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AudioBridge · Mac</title
+  ><link rel="stylesheet" href="style.css" />
+  <body>
+    <main>
+      <header><i>ıılıı</i>AudioBridge <small>MAC · 0.1.0</small></header>
+      <div id="origin" hidden></div>
+      <section id="loading"><h1>Preparing a new link…</h1></section>
+      <section id="pair" hidden>
+        <div class="grid">
+          <div>
+            <h2>01 &nbsp; / &nbsp; On your phone</h2>
+            <h1>Pair with Safari</h1>
+            <label><input id="hosted" type="checkbox" /> Use GitHub Pages</label>
+            <p id="route"></p>
+            <p class="hint">
+              Only enable Pages after verifying the published receiver. Scan within 3 minutes.
+            </p>
+            <canvas id="qr" aria-label="Private pairing invitation"></canvas>
+            <button class="sub" id="copy">Copy invitation</button>
+            <details>
+              <summary>Manual invitation</summary>
+              <textarea id="ticket" readonly autocomplete="off" spellcheck="false"></textarea>
+            </details>
+          </div>
+          <div>
+            <h2>02 &nbsp; / &nbsp; Back on your Mac</h2>
+            <h1>Paste the reply</h1>
+            <p>
+              Tap Copy reply in Safari. Use ⌘V below with Universal Clipboard. Keep both tabs open.
+            </p>
+            <textarea
+              placeholder="AB1.…"
+              id="reply"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="32000"
+            ></textarea>
+            <button id="check">Show pairing code</button>
+            <p class="hint">
+              Only paste a reply from your own device. Keep the QR and reply private. No audio is
+              sent yet.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="confirm" hidden>
+        <h2>03 &nbsp; / &nbsp; Confirm your device</h2>
+        <h1>Do both codes match?</h1>
+        <output id="code"></output>
+        <p>
+          Compare every character with Safari. If anything differs, press Stop. This will send all
+          audio from the original tab until you stop.
+        </p>
+        <p id="continueOption" hidden>
+          <label
+            ><input id="keep" type="checkbox" checked autocomplete="off" /> Keep sharing between
+            YouTube videos in this tab, including autoplay.</label
+          >
+        </p>
+        <button id="start">Codes match · Send audio</button>
+      </section>
+      <section id="live" hidden>
+        <h2>One device &nbsp; / &nbsp; Audio only</h2>
+        <h1 id="state">Connecting…</h1>
+        <div class="wave">ıııılıııılılılılılıılıııılııı</div>
+        <p id="scope">
+          This session stops if you navigate to a different URL. Pause on the player does not end
+          sharing.
+        </p>
+        <button class="sub" id="expand" disabled>Open stream in full screen</button>
+        <p class="hint" id="viewHint">
+          Use Full screen on the player. If the toolbar stays visible, turn off Always Show Toolbar
+          in Full Screen in Chrome’s View menu.
+        </p>
+        <label for="delay">Video delay · <b id="ms">200 ms</b></label
+        ><input id="delay" type="range" min="0" max="1000" step="10" value="200" /><button
+          id="sync"
+        >
+          Enable video sync
+        </button>
+        <p id="note">
+          Sync needs optional scripting permission on the selected tab. Ctrl + Shift + Left or Right
+          adjusts by 10 ms in the stream. Set 0 for original video.
+        </p>
+        <p id="stats"></p>
+      </section>
+      <section id="ended" hidden>
+        <h1 id="reason"></h1>
+        <p>Close this tab and click AudioBridge on the stream to start again.</p>
+      </section>
+      <footer>
+        <span>Local WebRTC · No relay</span><button class="stop" id="stop">Stop</button>
+      </footer>
+    </main>
+    <script src="qrcode.js"></script>
+    <script src="common.js"></script>
+    <script src="source.js"></script>
+    <script src="fullscreen.js"></script>
+    <script src="sender.js"></script>
+  </body>
+</html>

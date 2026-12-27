@@ -17,8 +17,8 @@ Share the sound from a single YouTube or Twitch tab with your phone or tablet ov
 Connect both devices to the same local network. Extract the ZIP and open [START.html](START.html) in a browser for the full offline guide.
 
 1. **Mac** — Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the `Chrome/` folder.
-2. **Choose a receiver** — After [deploying GitHub Pages](PAGES.md), select **Use GitHub Pages** on the Mac and skip Python. For the default local mode, use the following instructions.
-   **iPhone or iPad** — Save `listen.py` in Files. In [a-Shell mini](https://apps.apple.com/de/app/a-shell-mini/id1543537943), run `pickFolder`, select that folder and run `python listen.py`.
+2. **Choose a receiver** — **Use GitHub Pages** is on by default. Verify the [receiver](https://z-421.github.io/AudioBridge/) in Safari and skip Python. See [PAGES.md](PAGES.md) for self-hosting.
+   - **Optional local mode** — Uncheck **Use GitHub Pages** on the Mac. On your iPhone or iPad, save `listen.py` in Files. In [a-Shell mini](https://apps.apple.com/de/app/a-shell-mini/id1543537943), run `pickFolder`, select that folder and run `python listen.py`.
 3. **Pair** — Click AudioBridge on the stream tab. Scan the QR code, open it in Safari and copy the reply back to your Mac. Click **Show pairing code**. Send audio only if all 12 characters match.
 4. **Listen** — Tap **Play audio** in Safari. If sound arrives late, enable video sync on the Mac and increase the delay.
 

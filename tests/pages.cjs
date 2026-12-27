@@ -27,17 +27,21 @@ assert.equal(get('invite').value, 'AB1.test');
 const sender = fs.readFileSync('Chrome/sender.js', 'utf8');
 let drawn;
 ctx.paint = (v) => (drawn = v);
-vm.runInNewContext(
-  'offer="AB1.test";' +
-    sender.slice(
-      sender.indexOf('const updateRoute='),
-      sender.indexOf('copyButton("copy","ticket")')
-    ),
-  ctx
-);
-assert.equal(drawn, 'http://127.0.0.1:8765/#AB1.test');
-get('hosted').checked = true;
-get('hosted').onchange();
-assert.equal(drawn, 'https://z-421.github.io/AudioBridge/#AB1.test');
-assert.equal(get('ticket').value, drawn);
+// Match the routing block regardless of formatting or quote style.
+const route = sender.match(/const\s+updateRoute\s*=[\s\S]*?\bupdateRoute\s*\(\s*\)\s*;?/);
+assert(route, 'Missing sender route setup');
+vm.runInNewContext('offer="AB1.test";' + route[0], ctx);
+const hosted = get('hosted');
+function checkTarget(url) {
+  assert.strictEqual(drawn, url);
+  assert.strictEqual(get('ticket').value, url);
+}
+assert.strictEqual(hosted.checked, true);
+checkTarget('https://z-421.github.io/AudioBridge/#AB1.test');
+hosted.checked = false;
+hosted.onchange();
+checkTarget('http://127.0.0.1:8765/#AB1.test');
+hosted.checked = true;
+hosted.onchange();
+checkTarget('https://z-421.github.io/AudioBridge/#AB1.test');
 console.log('PASS page hashes, fragment import, path preservation and both QR targets');

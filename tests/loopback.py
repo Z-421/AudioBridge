@@ -85,7 +85,11 @@ with ThreadingHTTPServer(listen.ADDRESS, listen.Handler) as phone, ThreadingHTTP
         a.goto("http://127.0.0.1:%s/sender.html#42" % mac.server_port)
         a.wait_for_selector("#pair:visible,#ended:visible")
         assert not a.is_visible("#ended"), a.inner_text("#reason")
+        # Keep synthetic invitations on the local test server.
+        assert a.is_checked("#hosted")
+        a.uncheck("#hosted")
         ticket = a.input_value("#ticket")
+        assert ticket.startswith("http://127.0.0.1:8765/#AB1.")
         img = Image.open(BytesIO(a.locator("#qr").screenshot()))
         result = zxingcpp.read_barcode(img)
         assert result and result.text == ticket, "QR decode"

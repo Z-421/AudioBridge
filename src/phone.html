@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>AudioBridge · Listen</title>
+<style>/*STYLE*/</style>
+<body><main class="phone">
+<header><i>ıılıı</i>AudioBridge <small>LISTEN · 0.1.0</small></header>
+<section id="input">
+<h2>01 &nbsp; / &nbsp; Invitation</h2><h1>Listen on this device</h1>
+<p id="instructions">Paste the invitation from your Mac. Use only a link you created yourself.</p>
+<textarea id="invite" maxlength="32512" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste invitation"></textarea>
+<button id="prepare">Prepare reply</button>
+</section>
+<section id="wait" hidden><h1>Preparing your reply…</h1></section>
+<section id="verify" hidden>
+<h2>02 &nbsp; / &nbsp; Verify</h2><h1>Copy to your Mac</h1>
+<p>Paste the reply on your Mac. Compare this code before approving.</p>
+<output id="code"></output>
+<button id="copy">Copy reply</button>
+<details><summary>Manual reply</summary><textarea readonly id="reply" autocomplete="off" spellcheck="false"></textarea></details>
+<p>Keep Safari open until the connection starts.</p></section>
+<section id="live" hidden><h2>03 &nbsp; / &nbsp; Connected</h2><h1 id="state">Ready to listen</h1>
+<p>Start with low volume. Pause silences playback. To stop sharing immediately, use Stop on the Mac.</p>
+<button id="play">Play audio</button>
+<audio id="player" controls playsinline></audio>
+<p id="stats"></p></section>
+<section id="ended" hidden><h1 id="reason"></h1><p>For the next session, close this tab and run python listen.py again. Use a fresh invitation from your Mac.</p></section>
+<footer><span>Local WebRTC · No relay</span><button class="stop" id="stop">Stop</button></footer>
+</main><script>/*JS*/</script></body></html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>AudioBridge · Setup guide</title>
+<style>
+body{background:#0b1521;color:#eef6ff;font:17px/1.65 -apple-system,BlinkMacSystemFont,Tahoma,sans-serif;margin:0}
+main{width:min(90%,760px);margin:38px auto;overflow-wrap:anywhere}h1{font-size:38px;line-height:1.3;margin:10px 0}
+a,h2,small{color:#70eed1}small{letter-spacing:2px}h2{font-size:21px;margin:0 0 8px}
+section{background:#152233;border:1px solid #29394c;padding:22px;border-radius:20px;margin:18px 0}
+li{margin:10px 0}ol,ul{padding-left:22px}p{color:#c3d3e2;margin:8px 0}code,pre{direction:ltr;unicode-bidi:isolate;color:#acf5e6;background:#0a1422;border-radius:7px;padding:4px 7px;overflow-wrap:anywhere}pre{text-align:left;padding:14px;white-space:pre-wrap}strong{color:#ffdc99}
+@media print{body,main,section,code,pre,h2,p,a,strong,small{color:black;background:white}section{break-inside:avoid}}
+</style>
+<main>
+<small>AUDIOBRIDGE &nbsp; / &nbsp; 0.1.0</small>
+<h1>Watch on your Mac. Listen on your iPhone or iPad.</h1>
+<p>Use Chrome on your Mac and Safari on your receiving device. Connect both devices to the same local network and check their clocks. For your first test, choose a public YouTube or Twitch stream and keep the volume low.</p>
+<p><strong>Upgrade:</strong> Stop sharing and replace the old extension. For local mode, also replace listen.py. GitHub Pages mode requires a published receiver. See PAGES.md before first use.</p>
+<section><h2>1 · Install the extension on your Mac</h2>
+<ol><li>Extract the ZIP and keep the extracted folder in a permanent location.</li>
+<li>Open <code>chrome://extensions</code> in Chrome. Turn on <b>Developer mode</b>, click <b>Load unpacked</b> and select only the <code>Chrome</code> folder inside the project.</li>
+<li>Open the Extensions menu (puzzle icon) and pin AudioBridge. It needs access to the active tab and permission to capture tab audio. You do not need to install certificates, change Mac security settings or grant access to all sites.</li></ol></section>
+<section><h2>2 · Choose a receiver</h2><p><strong>GitHub Pages:</strong> Verify <code>https://z-421.github.io/AudioBridge/</code> opens the AudioBridge receiver in Safari. On the Mac, select <b>Use GitHub Pages</b> after opening AudioBridge. Skip the Python steps. Only use a deployment you trust.</p><h3>Local fallback (default)</h3>
+<p>Install <a href="https://apps.apple.com/de/app/a-shell-mini/id1543537943" rel="noreferrer">a-Shell mini</a> if needed. In Files, save <code>listen.py</code> in a dedicated folder. On iPad, keep Safari and a-Shell mini open side by side while loading the page.</p>
+<p>In a-Shell mini, run this command and select the folder containing the script.</p>
+<pre>pickFolder</pre>
+<p>Check that the file appears in the listing, then start the receiver.</p>
+<pre>ls
+python listen.py</pre>
+<p>Wait for <b>AudioBridge 0.1.0 ready</b>. If the port is busy, stop the previous process and restart the script before opening the address.</p>
+<p><strong>Open the page within 3 minutes.</strong> The local server exits after serving the page once. Leave the Safari tab open. Run the script again before refreshing or starting a new session.</p></section>
+<section><h2>3 · Pair your devices and play audio</h2>
+<ol><li>Wait for the YouTube or Twitch page to load in Chrome, then click the AudioBridge extension. Check the site name and keep the AudioBridge tab open throughout playback. Pairing expires after 3 minutes.</li>
+<li>For Pages, scan the new QR and open it in Safari. Verify the address starts with <code>https://z-421.github.io/AudioBridge/#AB1.</code>. For local mode, use the manual method below.</li>
+<li>Manual pairing: open the verified Pages URL or, in local mode, <code>http://127.0.0.1:8765/</code> immediately after starting Python. Click <b>Copy invitation</b> on the Mac and paste it into the receiver page.</li>
+<li>In Safari, tap <b>Prepare reply</b>, then <b>Copy reply</b>. On the Mac, press <b>⌘V</b> in the reply field. Universal Clipboard requires the same Apple Account on both devices with Wi-Fi, Bluetooth and Handoff enabled. Alternatively, transfer the text privately between your own devices using AirDrop. Keep both messages private.</li>
+<li>Click <b>Show pairing code</b> on the Mac. <strong>Compare all 12 characters on both screens.</strong> If any differ, click <b>Stop</b>. Only if they match, click <b>Codes match · Send audio</b>.</li>
+<li>Tap <b>Play audio</b> in Safari and return to the stream tab on your Mac. To end capture immediately, click <b>Stop</b> on the Mac, then close the extension tab.</li></ol></section>
+<section><h2>Keep listening between YouTube videos</h2>
+<p>The <b>Keep sharing between YouTube videos</b> option is on by default during confirmation. Audio and video delay continue when you go directly to another video in the same tab on the same host, including autoplay. Clear the checkbox to limit sharing to the current URL.</p>
+<p>Going to the home page, search results, a channel or another site ends the session. Opening a new tab does not move sharing to it. A full reload may briefly interrupt audio. If Chrome stops tab capture, pair again. This option applies only to YouTube.</p></section>
+<section><h2>Use full screen on your Mac</h2>
+<p>Click the player’s full-screen button. If the video only fills the tab, click <b>Open stream in full screen</b> in AudioBridge and try the player button again. To hide the address bar, uncheck <b>Always Show Toolbar in Full Screen</b> in Chrome’s View menu.</p>
+<p>When you exit the player’s full-screen mode or click <b>Stop</b>, AudioBridge tries to restore the window it expanded. If needed, exit full screen from the View menu.</p></section>
+<section><h2>Match the picture to the sound</h2>
+<p>Click <b>Enable video sync</b>. Only this feature needs the optional <code>scripting</code> permission. Chrome may remember your choice. Audio can continue if you decline.</p>
+<p>Start at 200 ms. If you hear a clap after you see it, increase the video delay. If you hear it first, decrease the delay. In the stream tab, press <b>Ctrl + Shift + Right</b> or <b>Ctrl + Shift + Left</b> to adjust by 10 ms. Use the extension slider for larger changes. AudioBridge saves the delay separately for each site.</p>
+<p>Temporary frames stay on your Mac. The video overlay supports up to 720p at about 30 fps. Some players, subtitles and full-screen modes may be out of sync. Click <b>Disable video sync</b> if needed. Protected content is unsupported.</p></section>
+<section><h2>Troubleshooting</h2>
+<ul><li><b>Safari cannot open the page.</b> For Pages, check the deployment and internet access. For local mode, run the script on the receiving device. iOS may suspend background apps. Switch directly to Safari as soon as the script is ready and use the manual invitation method in step 3.</li>
+<li><b>The browser asks for local network access.</b> Grant it only to a browser you trust. The receiver page does not request microphone or camera access. Use an up-to-date browser with WebRTC and CompressionStream support.</li>
+<li><b>The codes match but pairing fails.</b> Your router may block direct connections or mDNS. Try a private network you control. Keep your firewall enabled and do not forward ports.</li>
+<li><b>Audio stops.</b> If still connected, return to Safari and tap <b>Play audio</b>. If disconnected, restart the receiver and pair again. Switching apps, locking the screen or playing other media may interrupt audio. Protected content may be silent.</li>
+<li><b>The timing looks wrong.</b> The Mac shows network round-trip time and the receiver shows buffering. Neither measures the full audio delay. Use a video of someone clapping to adjust video sync.</li></ul></section>
+<section><h2>Privacy and removal</h2>
+<p><strong>Pausing playback on the receiver does not stop sharing.</strong> All sound from the selected tab, including ads, is shared until capture ends. Click <b>Stop</b> on your Mac before navigating away. A reported disconnect or navigation outside the selected scope ends the session. Pair again to resume.</p>
+<p>The QR code and reply contain connection details. Copy ordinary text after pairing to replace the clipboard contents. AudioBridge does not clear clipboard or browser history.</p>
+<p>To uninstall, stop sharing, click <b>Remove</b> on the Chrome extensions page, stop the receiver script and delete the files.</p>
+<p>This experimental release has been tested in a Linux lab. The automated tests do not verify Chrome on a physical Mac or Safari on an iPhone or iPad. There has been no independent security audit.</p></section>
+</main></html>

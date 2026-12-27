@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#70eed1;--dim:#a6b8ca}
+body{margin:0;background:radial-gradient(ellipse at 12% 0,#17343c,transparent 55%),#090e18;color:#f5f8fc;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,870px);background:#121c2a;border:1px solid #29394c;box-shadow:0 24px 80px #0004;border-radius:26px;padding:clamp(20px,4vw,36px)}
+main.phone{max-width:470px}
+header,footer{display:flex;align-items:center;gap:12px}
+header{font-weight:680;letter-spacing:-.6px;font-size:21px;padding-bottom:22px;border-bottom:1px solid #29394c}
+i{font-style:normal;font-weight:900;color:#082122;background:var(--mint);border-radius:11px;width:38px;text-align:center;line-height:38px}
+small,h2{color:var(--mint);font-size:11px;letter-spacing:1.55px;text-transform:uppercase;font-weight:700}
+small{margin-left:auto}
+footer{justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid #29394c;color:var(--dim);font-size:13px}
+h1{font-size:clamp(25px,4vw,32px);line-height:1.15;letter-spacing:-1px;margin:12px 0;overflow-wrap:anywhere}
+h2{margin:24px 0 8px}
+p,details{color:var(--dim);margin:14px 0}
+summary{cursor:pointer;font-size:14px}
+b{color:white}
+.hint,#stats{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+canvas{display:block;width:min(100%,352px);border-radius:10px;image-rendering:pixelated;margin:16px auto}
+button,textarea{width:100%;border:0;font:inherit;border-radius:14px;padding:14px}
+button{color:#052d29;background:var(--mint);font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.09)}
+button:disabled{opacity:.5}
+.stop{width:auto;padding:8px 19px;background:#422731;color:#ffafac}
+.sub,textarea{background:#203144;color:#edf6ff}
+textarea{background:#0b1421;height:100px;border:1px solid #34465c;font:16px monospace;resize:vertical;margin:5px 0 12px}
+output,.wave{display:block;color:var(--mint);font:600 clamp(21px,5vw,32px) monospace;letter-spacing:.03em;padding:18px 0;overflow:hidden}
+audio{width:100%;margin:16px 0}
+[hidden],main:has(#ended:not([hidden])) .stop{display:none!important}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}body{padding:10px 0}}
+#delay{display:block;width:100%;margin:16px 0;accent-color:var(--mint)}
+#origin{margin-top:14px;color:var(--mint);font-size:14px;overflow-wrap:anywhere}
+main:has(#live:not([hidden])) footer{position:sticky;bottom:0;background:#121c2a;padding-bottom:8px;z-index:1}

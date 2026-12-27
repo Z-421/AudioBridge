@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B3GiYkEVfcC2e8L45RgMTGhGEfUi7Sw2swYcl1WfTR0='; style-src 'sha256-5z4OkKxRloyqryAlsskZlS/tPMWzYkXmG55Ucla916c='; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'"><title>AudioBridge · Listen</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#70eed1;--dim:#a6b8ca}
+body{margin:0;background:radial-gradient(ellipse at 12% 0,#17343c,transparent 55%),#090e18;color:#f5f8fc;font:16px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(94vw,870px);background:#121c2a;border:1px solid #29394c;box-shadow:0 24px 80px #0004;border-radius:26px;padding:clamp(20px,4vw,36px)}
+main.phone{max-width:470px}
+header,footer{display:flex;align-items:center;gap:12px}
+header{font-weight:680;letter-spacing:-.6px;font-size:21px;padding-bottom:22px;border-bottom:1px solid #29394c}
+i{font-style:normal;font-weight:900;color:#082122;background:var(--mint);border-radius:11px;width:38px;text-align:center;line-height:38px}
+small,h2{color:var(--mint);font-size:11px;letter-spacing:1.55px;text-transform:uppercase;font-weight:700}
+small{margin-left:auto}
+footer{justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid #29394c;color:var(--dim);font-size:13px}
+h1{font-size:clamp(25px,4vw,32px);line-height:1.15;letter-spacing:-1px;margin:12px 0;overflow-wrap:anywhere}
+h2{margin:24px 0 8px}
+p,details{color:var(--dim);margin:14px 0}
+summary{cursor:pointer;font-size:14px}
+b{color:white}
+.hint,#stats{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+canvas{display:block;width:min(100%,352px);border-radius:10px;image-rendering:pixelated;margin:16px auto}
+button,textarea{width:100%;border:0;font:inherit;border-radius:14px;padding:14px}
+button{color:#052d29;background:var(--mint);font-weight:650;cursor:pointer}
+button:hover{filter:brightness(1.09)}
+button:disabled{opacity:.5}
+.stop{width:auto;padding:8px 19px;background:#422731;color:#ffafac}
+.sub,textarea{background:#203144;color:#edf6ff}
+textarea{background:#0b1421;height:100px;border:1px solid #34465c;font:16px monospace;resize:vertical;margin:5px 0 12px}
+output,.wave{display:block;color:var(--mint);font:600 clamp(21px,5vw,32px) monospace;letter-spacing:.03em;padding:18px 0;overflow:hidden}
+audio{width:100%;margin:16px 0}
+[hidden],main:has(#ended:not([hidden])) .stop{display:none!important}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:0}body{padding:10px 0}}
+#delay{display:block;width:100%;margin:16px 0;accent-color:var(--mint)}
+#origin{margin-top:14px;color:var(--mint);font-size:14px;overflow-wrap:anywhere}
+main:has(#live:not([hidden])) footer{position:sticky;bottom:0;background:#121c2a;padding-bottom:8px;z-index:1}
+</style>
+<body><main class="phone">
+<header><i>ıılıı</i>AudioBridge <small>LISTEN · 0.1.0</small></header>
+<section id="input">
+<h2>01 &nbsp; / &nbsp; Invitation</h2><h1>Listen on this device</h1>
+<p id="instructions">Paste the invitation from your Mac. Use only a link you created yourself.</p>
+<textarea id="invite" maxlength="32512" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste invitation"></textarea>
+<button id="prepare">Prepare reply</button>
+</section>
+<section id="wait" hidden><h1>Preparing your reply…</h1></section>
+<section id="verify" hidden>
+<h2>02 &nbsp; / &nbsp; Verify</h2><h1>Copy to your Mac</h1>
+<p>Paste the reply on your Mac. Compare this code before approving.</p>
+<output id="code"></output>
+<button id="copy">Copy reply</button>
+<details><summary>Manual reply</summary><textarea readonly id="reply" autocomplete="off" spellcheck="false"></textarea></details>
+<p>Keep Safari open until the connection starts.</p></section>
+<section id="live" hidden><h2>03 &nbsp; / &nbsp; Connected</h2><h1 id="state">Ready to listen</h1>
+<p>Start with low volume. Pause silences playback. To stop sharing immediately, use Stop on the Mac.</p>
+<button id="play">Play audio</button>
+<audio id="player" controls playsinline></audio>
+<p id="stats"></p></section>
+<section id="ended" hidden><h1 id="reason"></h1><p>For the next session, scan a new QR code or reload this page. Use a fresh invitation from your Mac.</p></section>
+<footer><span>Local WebRTC · No relay</span><button class="stop" id="stop">Stop</button></footer>
+</main><script>"use strict";
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('section').forEach(el => el.hidden = el.id !== id);
+class BridgeError extends Error {}
+const fail = msg => { throw new BridgeError(msg); };
+const base = "http://127.0.0.1:8765/";
+const lifetime = 180000;
+let pc, deadline, watchdog, poll, expired = false;
+let offer, answer, capture;
+function clearPairing() {
+  document.querySelectorAll('textarea').forEach(t => t.value = "");
+  const qr=$('qr');
+  if (qr) { qr.width=0; qr.remove(); }
+  if ($('code')) $('code').textContent='';
+  offer = answer = null;
+  for (const id of ["copy","start","check","prepare"]) if ($(id)) $(id).onclick=null;
+}
+function end(message) {
+  if (expired) return;
+  expired = true;
+  clearTimeout(deadline); clearTimeout(watchdog); clearInterval(poll);
+  capture?.getTracks().forEach(t => t.stop());
+  if (pc) {
+    pc.onconnectionstatechange=pc.oniceconnectionstatechange=pc.ontrack=null;
+    pc.getReceivers().forEach(r=>r.track?.stop());
+    pc.close();
+  }
+  window.dispatchEvent(new Event("bridgeStop"));
+  const player=$('player');
+  if (player) { player.onpause=player.onplaying=null; player.pause(); player.srcObject=null; }
+  clearPairing();
+  $('reason').textContent = message;
+  show('ended');
+}
+$('stop').onclick = () => end("Session closed.");
+window.addEventListener('pagehide', () => end("Page closed."));
+function guard(fn) {
+  return async () => {
+    try { if (!expired) await fn(); }
+    catch (e) { end(e instanceof BridgeError ? e.message : "Could not start. Check this tab, the copied text and network permissions, then pair again."); }
+  };
+}
+function startPeer(until, connected) {
+  if (expired || until <= Date.now()) fail("Invitation expired.");
+  pc = new RTCPeerConnection({iceServers:[],bundlePolicy:"max-bundle"});
+  deadline = setTimeout(() => end("Pairing timed out. Create a fresh invitation."), until-Date.now());
+  pc.oniceconnectionstatechange=()=>{
+    if (['closed','failed','disconnected'].includes(pc.iceConnectionState))
+      end("Local network connection lost. Pair again.");
+  };
+  pc.onconnectionstatechange=()=>{
+    if (expired) return;
+    if (pc.connectionState==='connected') {
+      clearTimeout(watchdog);
+      connected();
+    } else if (['disconnected','failed','closed'].includes(pc.connectionState)) {
+      end("Connection ended. Pair again to resume.");
+    }
+  };
+}
+function monitor() {
+  clearTimeout(deadline);
+  if(pc.connectionState !== 'connected')
+    watchdog = setTimeout(() => end("No connection. Check local network access and Wi-Fi isolation."),25000);
+}
+// Only exchange direct UDP host candidates on private networks or via mDNS.
+function local(line) {
+  const p = line.split(/ +/), host = p[4] || "";
+  if (!/^a=candidate:/.test(line) || p[2]?.toLowerCase() !== "udp" ||
+      p[6] !== "typ" || p[7] !== "host") return false;
+  return /^[a-z0-9-]{1,63}\.local\.?$/i.test(host) ||
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(host) && /^\d+(\.\d+){3}$/.test(host) ||
+    /^(f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):[a-f0-9:]+$/i.test(host);
+}
+function checkDirection(sdp, direction) {
+  const lines=sdp.split("\r\n").filter(l=>/^a=(sendonly|recvonly|inactive|sendrecv)$/.test(l));
+  if (lines.length!==1 || lines[0]!=="a="+direction)
+    fail("Expected one-way audio. Create a fresh invitation.");
+}
+function validate(sdp) {
+  if (typeof sdp!=="string" || sdp.length>20000) fail("Invalid pairing description.");
+  const lines = sdp.split("\r\n");
+  if (/[^\x20-\x7e\r\n]/.test(sdp) || /[\r\n]/.test(sdp.replaceAll("\r\n","")) ||
+      lines.filter(l=>l.startsWith("m=")).length!==1 ||
+      !/^m=audio [1-9]\d* UDP\/TLS\/RTP\/SAVPF /m.test(sdp) ||
+      !/^a=fingerprint:sha-256 /im.test(sdp) ||
+      !lines.some(local) || lines.some(l=>l.startsWith("a=candidate:") && !local(l)))
+    fail("Expected one encrypted audio track with a local address. Check your Wi-Fi and browser permissions.");
+}
+async function gather(desc) {
+  await pc.setLocalDescription(desc);
+  if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
+    const timer=setTimeout(resolve,4500);
+    pc.onicegatheringstatechange = () => {
+      if(pc.iceGatheringState==='complete'){ clearTimeout(timer); resolve(); }
+    };
+  });
+  const sdp = pc.localDescription.sdp.split("\r\n")
+    .filter(l => !l.startsWith("a=candidate:") || local(l)).join("\r\n");
+  validate(sdp);
+  checkDirection(sdp,desc.type==="offer"?"sendonly":"recvonly");
+  return sdp;
+}
+async function transform(bytes,stream) {
+  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const out=[];
+  for (;;) {
+    const {value,done}=await reader.read();
+    if(done) return new Uint8Array(out);
+    if(out.length + value.length > 24000) { await reader.cancel(); fail("Oversized pairing message."); }
+    out.push(...value);
+  }
+}
+async function pack(obj) {
+  const zip = await transform(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream('deflate'));
+  return 'AB1.'+btoa(String.fromCharCode(...zip)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+}
+async function unpack(input) {
+  if(input.length>32000 || !/^AB1\.[\w-]+$/.test(input)) fail("Invalid pairing text. Copy the full message.");
+  const raw = atob(input.slice(4).replaceAll('-','+').replaceAll('_','/'));
+  const bytes = await transform(Uint8Array.from(raw,c=>c.charCodeAt(0)), new DecompressionStream('deflate'));
+  const msg=JSON.parse(new TextDecoder().decode(bytes));
+  if (!msg || typeof msg!=="object" || Array.isArray(msg)) fail("Invalid pairing message.");
+  validate(msg.sdp);
+  return msg;
+}
+async function pairingCode() {
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(offer+"|"+answer));
+  return [...new Uint8Array(hash).slice(0,6)].map(x=>x.toString(16).padStart(2,"0")).join("").match(/..../g).join(" ").toUpperCase();
+}
+function verifyPair(msg, expected) {
+  if(typeof msg.id!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(msg.id))
+    fail("Invalid pairing ID.");
+  const expectedKeys=expected==="offer"?"expires,id,sdp":"id,sdp";
+  if(Object.keys(msg).sort().join(",")!==expectedKeys) fail("Invalid pairing message.");
+  checkDirection(msg.sdp,expected==="offer"?"sendonly":"recvonly");
+}
+function copyButton(btn,field) {
+  $(btn).onclick=async () => {
+    const el=$(field);
+    try { await navigator.clipboard.writeText(el.value); $(btn).textContent="Copied ✓"; }
+    catch { el.closest("details")?.setAttribute('open',''); el.focus(); el.select(); $(btn).textContent="Select all and copy manually"; }
+  };
+}
+
+const player=$("player");
+
+$("play").onclick=async()=>{
+  try { await player.play(); }
+  catch { $("state").textContent="Try the audio controls below."; }
+};
+player.onplaying=()=>{ $("state").textContent="Listening"; $("play").hidden=true; };
+player.onpause=()=>{ $("state").textContent="Paused"; $("play").hidden=false; };
+function connected(){
+  if(expired)return;
+  clearPairing();
+  monitor();
+  show("live");
+  if (poll) return;
+  let previous, total;
+  poll=setInterval(async ()=>{
+    try {
+      (await pc.getStats()).forEach(s=>{
+        if(s.type!=="inbound-rtp" || !s.jitterBufferEmittedCount)return;
+        if(s.jitterBufferEmittedCount>previous){
+          const ms=(s.jitterBufferDelay-total)*1000/(s.jitterBufferEmittedCount-previous);
+          $("stats").textContent="Receiver buffer · "+Math.round(ms)+" ms (excludes network and output)";
+        }
+        previous=s.jitterBufferEmittedCount; total=s.jitterBufferDelay;
+      });
+    } catch {}
+  },2000);
+}
+$("prepare").onclick=guard(async()=>{
+  show("wait");
+  offer=$("invite").value.trim();
+  const prefix=location.origin+location.pathname+"#";
+  if(offer.startsWith(prefix))offer=offer.slice(prefix.length);
+  else if(offer.startsWith("https://"))fail("Use the invitation for this receiver page.");
+  const msg=await unpack(offer);
+  verifyPair(msg,"offer");
+  $("invite").value="";
+  if(!Number.isSafeInteger(msg.expires)||msg.expires>Date.now()+lifetime+30000) fail("Check the invitation and device clocks.");
+  startPeer(msg.expires, connected);
+  pc.ontrack=({track,receiver})=>{
+    if(track.kind!=="audio")return end("Unexpected media type.");
+    player.srcObject=new MediaStream([track]);
+    try { if("jitterBufferTarget" in receiver)receiver.jitterBufferTarget=30; } catch {}
+    track.onended=()=>end("Sender stopped.");
+  };
+  await pc.setRemoteDescription({type:"offer",sdp:msg.sdp});
+  const sdp=await gather(await pc.createAnswer());
+  const result=await pack({id:msg.id,sdp});
+  if(expired)return;
+  answer=result;
+  const code=await pairingCode();
+  if(expired)return;
+  $("reply").value=answer;
+  $("code").textContent=code;
+  copyButton("copy","reply");
+  show("verify");
+});
+function readHash(){
+  if(!location.hash)return;
+  const token=location.hash.slice(1);
+  history.replaceState(null,"",location.pathname);
+  if(!pc && !expired && token.length<=32000 && token.startsWith("AB1.")){
+    $("invite").value=token;
+    $("instructions").textContent="Invitation loaded. Tap Prepare reply to continue.";
+  }
+}
+readHash();
+window.addEventListener("hashchange",readHash);
+</script></body></html>

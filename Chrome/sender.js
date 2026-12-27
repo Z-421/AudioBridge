@@ -127,7 +127,7 @@ async function init() {
     $('copy').textContent = 'Copy invitation';
     paint($('ticket').value);
   };
-  $('hosted').checked = false;
+  $('hosted').checked = true;
   $('hosted').onchange = updateRoute;
   updateRoute();
   copyButton('copy', 'ticket');
